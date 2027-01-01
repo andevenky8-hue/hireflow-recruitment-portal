@@ -1,1 +1,164 @@
-{% extends 'base.html' %}{% block title %}Recruiter dashboard{% endblock %}{% block content %}<div class="page-heading"><div><span class="eyebrow">RECRUITMENT CONTROL CENTRE</span><h1>Application dashboard</h1><p class="muted">Review application records and monitor workflow status.</p></div><div class="actions">{% if not readonly %}<a class="btn secondary" href="{{ url_for('import_data') }}">Import data</a>{% endif %}<a class="btn primary" href="{{ url_for('export_data') }}">Export CSV ↓</a></div></div><section class="stats-grid"><div class="stat-card"><span>Total applications</span><strong>{{ total }}</strong><small>All imported and submitted records</small></div><div class="stat-card"><span>Open</span><strong>{{ counts['open'] }}</strong><small>Active records</small></div><div class="stat-card"><span>Pending</span><strong>{{ counts['pending'] }}</strong><small>Awaiting review</small></div><div class="stat-card"><span>Closed</span><strong>{{ counts['closed'] }}</strong><small>Closed records</small></div></section><div class="section-head"><div><h2>All applications</h2><p class="muted">Search by application ID, role or reviewer.</p></div><input id="tableSearch" class="search" placeholder="Search applications…"></div><div class="table-card"><table id="applicationsTable"><thead><tr><th>Application ID</th><th>Role value</th><th>Status</th><th>Submitted date</th><th>Reviewer role</th><th></th></tr></thead><tbody>{% for a in applications %}<tr><td class="strong">{{ a['application_id'] }}</td><td>{{ a['role'] }}</td><td><span class="status {{ a['status'] }}">{{ a['status'] }}</span></td><td>{{ a['submitted_date'] }}</td><td>{{ a['reviewer_role'] }}</td><td><a href="{{ url_for('application_detail', application_id=a['application_id']) }}">View →</a></td></tr>{% endfor %}</tbody></table></div>{% if readonly %}<p class="notice">Viewer account: read-only access. Status updates and imports are disabled.</p>{% endif %}{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Workspace | HireFlow{% endblock %}
+
+{% block content %}
+<section class="recruiter-page">
+
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">HIRE FLOW / RECRUITER WORKSPACE</span>
+            <h1>Recruitment Dashboard</h1>
+            <p class="muted">Monitor applications and manage your recruitment pipeline.</p>
+        </div>
+
+        <div class="actions">
+            {% if not readonly %}
+            <a class="btn secondary" href="{{ url_for('import_data') }}">Import Applications</a>
+            {% endif %}
+            <a class="btn primary" href="{{ url_for('export_data') }}">Export CSV</a>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+
+        <article class="stat-card">
+            <span>Total Applications</span>
+            <strong>{{ total }}</strong>
+            <small>All application records</small>
+        </article>
+
+        <article class="stat-card">
+            <span>Open Applications</span>
+            <strong>{{ counts['open'] }}</strong>
+            <small>Active recruitment records</small>
+        </article>
+
+        <article class="stat-card">
+            <span>Pending Review</span>
+            <strong>{{ counts['pending'] }}</strong>
+            <small>Awaiting recruiter review</small>
+        </article>
+
+        <article class="stat-card">
+            <span>Closed Applications</span>
+            <strong>{{ counts['closed'] }}</strong>
+            <small>Completed records</small>
+        </article>
+
+    </section>
+
+    <section class="recruiter-applications">
+
+        <div class="section-head">
+            <div>
+                <h2>Candidate Applications</h2>
+                <p class="muted">Search, filter and review submitted applications.</p>
+            </div>
+        </div>
+
+        <div class="recruiter-toolbar">
+            <input type="search"
+                   id="tableSearch"
+                   class="search"
+                   placeholder="Search ID, role or reviewer...">
+
+            <select id="statusFilter" class="search">
+                <option value="">All statuses</option>
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="closed">Closed</option>
+            </select>
+        </div>
+
+        <div class="table-card">
+            <table id="applicationsTable">
+
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Job Role</th>
+                        <th>Status</th>
+                        <th>Submitted Date</th>
+                        <th>Reviewer</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for a in applications %}
+                    <tr data-status="{{ a['status']|lower }}">
+
+                        <td class="strong">{{ a['application_id'] }}</td>
+
+                        <td>{{ a['role'] }}</td>
+
+                        <td>
+                            <span class="status {{ a['status'] }}">
+                                {{ a['status']|title }}
+                            </span>
+                        </td>
+
+                        <td>{{ a['submitted_date'] }}</td>
+
+                        <td>{{ a['reviewer_role'] }}</td>
+
+                       
+<td>
+    <div class="actions">
+        <a class="btn secondary"
+           href="{{ url_for('application_detail', application_id=a['application_id']) }}">
+            View Details
+        </a>
+
+        {% if not readonly %}
+            {% if a['status'] != 'closed' %}
+            <form method="POST"
+                  action="{{ url_for('update_status', application_id=a['application_id']) }}">
+
+                <select name="status" required>
+                    {% if a['status'] == 'open' %}
+                    <option value="pending">Pending</option>
+                    <option value="closed">Closed</option>
+                    {% elif a['status'] == 'pending' %}
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                    {% endif %}
+                </select>
+
+                <button type="submit" class="btn primary">
+                    Update Status
+                </button>
+            </form>
+            {% else %}
+            <span class="muted">Closed</span>
+            {% endif %}
+        {% endif %}
+    </div>
+</td>
+
+
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No applications available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+            <p id="noSearchResults" hidden>No matching applications found.</p>
+        </div>
+
+    </section>
+
+    {% if readonly %}
+    <p class="notice">
+        Viewer account: read-only access. Application updates and imports are disabled.
+    </p>
+    {% endif %}
+
+</section>
+{% endblock %}
