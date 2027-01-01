@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,One valid record accepted,1 accepted; 0 errors,PASS,tests/test_validation.py::test_normal_record_is_accepted
+T02,Missing or empty input,Empty input rejected with clear error,0 accepted; empty-input error returned,PASS,tests/test_validation.py::test_empty_input_is_rejected
+T03,Constraint violation,Unsupported status and closed-to-open transition rejected,Unsupported status rejected; closed-to-open transition rejected,PASS,tests/test_validation.py::test_invalid_status_and_transition_are_rejected
