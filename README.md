@@ -1,89 +1,237 @@
-# HireFlow – Recruitment Portal (Swynex Task 1)
+# HireFlow – Recruitment Management Portal
 
-A local simulated recruitment portal built with Python, Flask, SQLite, HTML, CSS, JavaScript and Pandas. It demonstrates candidate submission, recruiter review, read-only viewer access, status transitions, CSV/JSON import, CSV export and validation.
+A simulated recruitment management platform developed using Python, Flask, SQLite, HTML, CSS and JavaScript.
 
-## 1. Requirements
+HireFlow demonstrates candidate application submission, recruiter management, role-based access control, application status tracking, data import/export and backend validation.
+
+## 1. Project Overview
+
+HireFlow provides a recruitment workflow with three user roles:
+
+- **Candidate:** Register, log in, submit applications and view associated applications.
+- **Recruiter:** Review applications, manage statuses and import/export records.
+- **Viewer:** Access application records in read-only mode.
+
+## 2. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Flask | Web framework |
+| SQLite | Database |
+| HTML5 | Page structure |
+| CSS3 | Website styling |
+| JavaScript | Frontend interactions |
+| Pandas | Data processing |
+| Jinja2 | Dynamic templates |
+| Pytest | Automated testing |
+| Git and GitHub | Version control |
+
+## 3. Key Features
+
+### Candidate Module
+- Candidate registration and login.
+- Application submission.
+- Unique application ID generation.
+- View applications associated with the candidate account.
+
+### Recruiter Dashboard
+- View all application records.
+- Dashboard statistics.
+- Search and filter applications.
+- View application details.
+- Update application statuses.
+- Track application status history.
+
+### Viewer Module
+- Read-only application access.
+- View application details.
+- Cannot modify application statuses.
+- Cannot import application records.
+
+### Data Management
+- CSV import.
+- JSON import.
+- CSV export.
+- Duplicate application ID handling.
+- Input validation.
+
+## 4. Application Status Workflow
+
+The project implements the following proposed status transitions:
+
+- Open → Pending
+- Open → Closed
+- Pending → Open
+- Pending → Closed
+- Closed → No further transition
+
+All status changes are validated on the backend and recorded in the application history table.
+
+These transitions are documented assumptions because the assignment does not specify an exact transition matrix.
+
+## 5. REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/applications` | Create an application |
+| GET | `/api/applications` | Retrieve applications |
+| GET | `/api/applications/<application_id>` | Retrieve an individual application |
+| PATCH | `/api/applications/<application_id>` | Update application information/status |
+
+## 6. Database Design
+
+HireFlow uses SQLite with three main tables.
+
+**users**
+- Stores user account details.
+- Stores account roles.
+- Stores securely hashed passwords.
+
+**applications**
+- Stores application IDs.
+- Stores job roles and statuses.
+- Stores submission dates and candidate information.
+
+**application_history**
+- Records previous and new statuses.
+- Records who changed the status.
+- Maintains an application status audit trail.
+
+Database location: `instance/recruitment.db`
+
+## 7. Installation and Setup
+
+### Requirements
 - Python 3.10 or newer
-- VS Code (recommended)
-- Internet is not required to run the backend; Google Fonts in the stylesheet may fall back to system fonts offline.
+- VS Code
+- Git
 
-## 2. Run on Windows
-Open this folder in VS Code, then Terminal → New Terminal:
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/andevenky8-hue/hireflow-recruitment-portal.git
+cd hireflow-recruitment-portal
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate the environment in Windows PowerShell:
 
 ```powershell
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+.\venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
 python app.py
 ```
 
-Open `http://127.0.0.1:5000` in your browser. Stop the server with `Ctrl+C`.
+Open in your browser:
 
-## 3. Demo logins
-| Account | Email | Password |
+`http://127.0.0.1:5000`
+
+Stop the server using `Ctrl + C`.
+
+## 8. Demo Login Credentials
+
+| Role | Email | Password |
 |---|---|---|
 | Recruiter | recruiter@demo.local | Recruiter@123 |
 | Viewer | viewer@demo.local | Viewer@123 |
 | Candidate | candidate@demo.local | Candidate@123 |
 
-Candidate registration is also available. Demo passwords are for local practice only. Change the Flask secret key and configure production-grade security before any public deployment.
+These credentials are intended for local demonstration only.
 
-## 4. Supplied input data
-`data/practice-data.csv` and `data/mock-input.json` are the supplied fictional inputs. The first application startup imports the 24 CSV records into SQLite. The five source fields are preserved: `application_id`, `role`, `status`, `submitted_date`, `reviewer_role`. The strings such as `Submitted Date 1` are preserved as placeholders; they are not converted into dates. The original files are retained unchanged.
+## 9. Automated Testing
 
-Use recruiter login → Import data to import another CSV or JSON file. Duplicate application IDs are reported rather than overwritten. Export CSV downloads the current application records as `processed-data.csv`.
+Pytest is used for automated validation.
 
-## 5. Roles and permissions
-- Candidate: can submit applications and view only applications linked to their account.
-- Recruiter: can view all records, import data and update statuses.
-- Viewer: can view records and export data, but cannot change statuses or import data.
+Run the tests:
 
-The source field `role` contains `owner`, `agent`, and `requester`; these values are preserved as supplied metadata. The assignment does not define their business meaning. `reviewer_role` contains `recruiter` and `viewer`.
-
-## 6. Proposed workflow assumption
-The brief requires transition permissions but does not prescribe a transition matrix. This implementation documents and uses the following assumption:
-- Open → Pending or Closed
-- Pending → Open or Closed
-- Closed → no further transition
-
-All status changes are checked on the backend and recorded in `application_history`. Revise the matrix if your mentor supplies different rules.
-
-## 7. Validation
-Sign in as recruiter or viewer and open Validation. The page executes three checks: normal input, empty input, and unsupported status/transition. Run automated unit tests from the project root:
-
-```powershell
-python -m unittest discover -s tests -v
+```bash
+python -m pytest -v
 ```
 
-The tests are executable evidence for the validation logic. For your internship submission, also take screenshots of the running application and record actual observations in `data/validation-template.csv`. Do not claim a browser screenshot was captured unless you capture it yourself.
+### Test Results
 
-## 8. Database schema
-- `users`: demo and registered accounts; passwords are stored as Werkzeug password hashes.
-- `applications`: five required source fields plus optional candidate account linkage and contact details for newly submitted applications.
-- `application_history`: audit trail of status changes.
+| Test Case | Result |
+|---|---|
+| Empty input rejection | PASSED |
+| Invalid status and transition rejection | PASSED |
+| Normal record acceptance | PASSED |
 
-SQLite database file is created automatically at `instance/recruitment.db` and is excluded from Git by `.gitignore`.
+**Total: 3 tests passed.**
 
-## 9. Limitations and assumptions
-- This is a local educational simulation, not a production hiring platform.
-- Supplied practice rows have no candidate identity field, so they appear in recruiter views but are not assigned to a candidate dashboard.
-- The assignment's `role` field meaning and exact transition policy are unspecified; this project preserves values and labels the transition matrix as an assumption.
-- No email, CV upload, interview scheduling, external job board, or real applicant data integration is included.
-- For public deployment, add CSRF protection, rate limiting, secure environment-based secrets, HTTPS, stronger validation, privacy controls and deployment configuration.
+These tests validate application input and status-transition logic. They are not a complete end-to-end browser test suite.
 
-## 10. Project structure
+## 10. Project Structure
+
 ```text
 recruitment-portal/
+│
 ├── app.py
 ├── config.py
 ├── database.py
 ├── validation.py
 ├── requirements.txt
 ├── README.md
-├── data/                 # supplied CSV/JSON and validation template
-├── instance/             # SQLite database generated at runtime
-├── templates/            # Flask HTML pages
-├── static/css/style.css
-├── static/js/main.js
-└── tests/test_validation.py
+│
+├── data/
+├── instance/
+│
+├── templates/
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── main.js
+│
+└── tests/
+    └── test_validation.py
 ```
+
+## 11. Assumptions and Limitations
+
+- HireFlow is an educational recruitment simulation, not a production hiring platform.
+- Practice application records are fictional.
+- Existing practice records without candidate identity information are not assigned to candidate accounts.
+- The exact meaning of the supplied `role` field is not defined by the assignment.
+- The status-transition matrix is a documented implementation assumption.
+- Email notifications, resume uploads, interview scheduling and external job-board integration are not implemented.
+- Production deployment would require CSRF protection, rate limiting, HTTPS, secure environment-based secrets and additional security testing.
+
+## 12. Future Improvements
+
+- Resume upload and parsing.
+- AI-assisted candidate screening.
+- Interview scheduling.
+- Email notifications.
+- Advanced recruiter analytics.
+- Cloud deployment.
+
+## 13. Author
+
+**Project Name:** HireFlow – Recruitment Management Portal
+
+**Project Type:** Python Full Stack Web Application
+
+**GitHub Repository:**
+
+https://github.com/andevenky8-hue/hireflow-recruitment-portal
+
+Developed as a simulated recruitment portal project.
