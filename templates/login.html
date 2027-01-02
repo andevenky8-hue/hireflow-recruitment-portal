@@ -1,1 +1,53 @@
-{% extends 'base.html' %}{% block title %}Sign in | HireFlow{% endblock %}{% block content %}<section class="auth-wrap"><form class="form-card" method="post"><span class="eyebrow">WELCOME BACK</span><h1>Sign in to HireFlow</h1><p class="muted">Use a demo account or your candidate account.</p><label>Email address<input type="email" name="email" required placeholder="you@example.com"></label><label>Password<input type="password" name="password" required placeholder="Your password"></label><button class="btn primary full" type="submit">Sign in</button><p class="muted center">New candidate? <a href="{{ url_for('register') }}">Create an account</a></p><div class="demo-box"><b>Demo accounts</b><br>Recruiter: recruiter@demo.local / Recruiter@123<br>Viewer: viewer@demo.local / Viewer@123<br>Candidate: candidate@demo.local / Candidate@123</div></form></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Sign in | HireFlow{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <form class="form-card" method="post">
+
+        <span class="eyebrow">WELCOME BACK</span>
+
+        <h1>Sign in to HireFlow</h1>
+
+        <p class="muted">
+            Use a demo account or your candidate account.
+        </p>
+
+        <label>Email address
+            <input type="email" name="email" required
+                   placeholder="you@example.com">
+        </label>
+
+        <label>Password
+            <input type="password" name="password" required
+                   placeholder="Your password">
+        </label>
+
+        <p class="muted">
+            <a href="{{ url_for('forgot_password') }}">
+                Forgot Password?
+            </a>
+        </p>
+
+        <button class="btn primary full" type="submit">
+            Sign in
+        </button>
+
+        <p class="muted center">
+            New candidate?
+            <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+
+        <div class="demo-box">
+            <b>Demo accounts</b><br>
+            Recruiter: recruiter@demo.local / Recruiter@123<br>
+            Viewer: viewer@demo.local / Viewer@123<br>
+            Candidate: candidate@demo.local / Candidate@123
+        </div>
+
+    </form>
+</section>
+{% endblock %}
+

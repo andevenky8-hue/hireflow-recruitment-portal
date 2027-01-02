@@ -10,7 +10,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from config import SECRET_KEY, DATA_DIR, REQUIRED_FIELDS, VALID_STATUSES
 from database import get_db, init_db
 from validation import validate_records, can_transition, run_validation_cases
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+import secrets
+import hashlib
 from uuid import uuid4
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -593,6 +595,118 @@ def login():
             return redirect(url_for("dashboard"))
         flash("Invalid email or password.", "danger")
     return render_template("login.html")
+
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+
+        with get_db() as db:
+            user = db.execute(
+                "SELECT user_id FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
+
+            if user:
+                token = secrets.token_urlsafe(32)
+                token_hash = hashlib.sha256(
+                    token.encode()
+                ).hexdigest()
+
+                expires_at = (
+                    datetime.now(timezone.utc) +
+                    timedelta(minutes=30)
+                ).isoformat()
+
+                db.execute(
+                    """INSERT INTO password_reset_tokens
+                    (token_hash, user_id, expires_at)
+                    VALUES (?, ?, ?)""",
+                    (token_hash, user["user_id"], expires_at)
+                )
+
+                reset_link = url_for(
+                    "reset_password",
+                    token=token,
+                    _external=True
+                )
+
+                # Local development only.
+                print("\nPASSWORD RESET LINK (LOCAL TESTING):")
+                print(reset_link)
+                print("Link expires in 30 minutes.\n")
+
+        flash(
+            "If the account exists, password reset instructions "
+            "have been generated.",
+            "info"
+        )
+        return redirect(url_for("login"))
+
+    return render_template("forgot_password.html")
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    with get_db() as db:
+        reset_record = db.execute(
+            """SELECT * FROM password_reset_tokens
+            WHERE token_hash = ? AND used_at IS NULL""",
+            (token_hash,)
+        ).fetchone()
+
+        if not reset_record:
+            flash("Invalid or already used reset link.", "danger")
+            return redirect(url_for("forgot_password"))
+
+        expires_at = datetime.fromisoformat(
+            reset_record["expires_at"]
+        )
+
+        if expires_at <= datetime.now(timezone.utc):
+            flash("Your reset link has expired.", "danger")
+            return redirect(url_for("forgot_password"))
+
+        if request.method == "POST":
+            password = request.form.get("password", "")
+            confirm = request.form.get("confirm_password", "")
+
+            if len(password) < 8:
+                flash("Password must contain at least 8 characters.", "danger")
+
+            elif password != confirm:
+                flash("Passwords do not match.", "danger")
+
+            else:
+                db.execute(
+                    "UPDATE users SET password_hash = ? WHERE user_id = ?",
+                    (
+                        generate_password_hash(password),
+                        reset_record["user_id"]
+                    )
+                )
+
+                db.execute(
+                    """UPDATE password_reset_tokens
+                    SET used_at = ?
+                    WHERE token_hash = ?""",
+                    (
+                        datetime.now(timezone.utc).isoformat(),
+                        token_hash
+                    )
+                )
+
+                flash(
+                    "Password updated successfully. Please sign in.",
+                    "success"
+                )
+                return redirect(url_for("login"))
+
+    return render_template("reset_password.html")
 
 
 @app.route("/logout")
